@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sake AI Studio — Private 24/7 AI Chat (ai.sake.my.id)</title>
+  <meta name="description" content="Private 24/7 Multi-Model AI Chat Studio oleh Muhammad Ma'mun, S.Sos — Groq, Gemini, OpenRouter.">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/ai.v1.css?v=1.0.0">
+</head>
+<body>
+  <div class="orb-stage" aria-hidden="true">
+    <div class="bg-orb orb-1"></div>
+    <div class="bg-orb orb-2"></div>
+    <div class="bg-orb orb-3"></div>
+  </div>
+
+  <div class="app-layout">
+    <!-- Sidebar Backdrop (Mobile) -->
+    <div id="sidebarBackdrop" class="sidebar-backdrop hidden"></div>
+
+    <!-- Left 3D Sidebar -->
+    <aside id="sidebar" class="sidebar card-3d">
+      <div class="sidebar-top">
+        <a href="https://sake.my.id" class="brand">
+          <div class="emblem-3d">🧠</div>
+          <div>
+            <div class="brand-name">SAKE<span>.AI</span></div>
+            <div class="brand-sub">24/7 PRIVATE STUDIO</div>
+          </div>
+        </a>
+        <button type="button" id="newChatBtn" class="btn-3d btn-cyan full-btn">➕ Chat Baru</button>
+      </div>
+
+      <div class="side-section-label">RIWAYAT OBROLAN</div>
+      <div id="threadList" class="thread-list"></div>
+
+      <div class="sidebar-bottom">
+        <div class="side-actions">
+          <button type="button" id="openSettingsBtn" class="btn-3d btn-violet btn-sm full-btn">⚙️ Pengaturan API &amp; Model</button>
+          <div class="side-row-2">
+            <button type="button" id="exportMdBtn" class="btn-3d btn-dark btn-xs">📄 Ekspor MD</button>
+            <a href="https://sake.my.id" class="btn-3d btn-dark btn-xs">⚡ Sake Hub</a>
+          </div>
+        </div>
+        <div class="credit-box">
+          Developed by <strong>Muhammad Ma'mun, S.Sos</strong>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Chat Stage -->
+    <main class="chat-stage">
+      <header class="topbar card-3d">
+        <div class="topbar-left">
+          <button type="button" id="mobileMenuBtn" class="btn-3d btn-dark btn-xs mobile-only" aria-label="Menu">☰</button>
+          <div>
+            <div id="activeThreadTitle" class="thread-heading">Obrolan Baru</div>
+            <div class="thread-meta">
+              <span class="pulse-dot"></span>
+              <span id="activeModelBadge">Groq • llama-3.3-70b-versatile</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="topbar-right">
+          <select id="quickProviderSelect" class="tactile-select" aria-label="Pilih Provider">
+            <option value="groq">⚡ Groq (Gratis Ngebut)</option>
+            <option value="gemini">✨ Google Gemini (Gratis)</option>
+            <option value="openrouter">🌐 OpenRouter (Free/Pro)</option>
+            <option value="custom">🔧 Custom OpenAI API</option>
+          </select>
+          <select id="quickModelSelect" class="tactile-select" aria-label="Pilih Model"></select>
+          <button type="button" id="topSettingsBtn" class="btn-3d btn-emerald btn-sm">🔑 API Key</button>
+        </div>
+      </header>
+
+      <!-- Messages Viewport -->
+      <section id="messagesViewport" class="messages-viewport" aria-live="polite"></section>
+
+      <!-- Composer Bar -->
+      <form id="chatForm" class="composer card-3d">
+        <textarea id="promptInput" rows="1" placeholder="Tulis pesan, pertanyaan, atau tempel kode di sini... (Enter = kirim, Shift+Enter = baris baru)"></textarea>
+        <div class="composer-right">
+          <button type="submit" id="sendBtn" class="btn-3d btn-cyan">🚀 Kirim</button>
+        </div>
+      </form>
+    </main>
+  </div>
+
+  <!-- Settings Modal -->
+  <div id="settingsModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+    <div class="modal-card card-3d">
+      <div class="modal-head">
+        <div>
+          <div class="eyebrow">BYOK · DISIMPAN LOKAL DI BROWSER LO</div>
+          <h2 id="settingsTitle">⚙️ Pengaturan API Key &amp; Persona AI</h2>
+        </div>
+        <button type="button" id="closeSettingsBtn" class="close-btn" aria-label="Tutup">✕</button>
+      </div>
+
+      <form id="settingsForm" class="settings-form">
+        <div class="provider-guides">
+          <a href="https://console.groq.com/keys" target="_blank" rel="noopener" class="guide-chip">⚡ Ambil Key Groq (Gratis)</a>
+          <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener" class="guide-chip">✨ Ambil Key Gemini (Gratis)</a>
+          <a href="https://openrouter.ai/keys" target="_blank" rel="noopener" class="guide-chip">🌐 Ambil Key OpenRouter</a>
+        </div>
+
+        <div class="form-grid-2">
+          <label class="field-group">
+            <span>Provider Aktif</span>
+            <select id="cfgProvider">
+              <option value="groq">Groq (Llama 3.3 70B — 250+ tok/s)</option>
+              <option value="gemini">Google Gemini (2.5 Flash / Pro)</option>
+              <option value="openrouter">OpenRouter (DeepSeek / Llama / Qwen)</option>
+              <option value="custom">Custom OpenAI-Compatible HTTPS</option>
+            </select>
+          </label>
+          <label class="field-group">
+            <span>Model Kustom (opsional override)</span>
+            <input type="text" id="cfgCustomModel" placeholder="Kosongkan untuk pakai pilihan dropdown">
+          </label>
+        </div>
+
+        <label class="field-group">
+          <span>API Key — <strong id="cfgKeyProviderLabel">Groq</strong></span>
+          <input type="password" id="cfgApiKey" placeholder="Tempel API Key di sini (disimpan aman di browser lo)">
+        </label>
+
+        <label id="cfgBaseUrlGroup" class="field-group hidden">
+          <span>Custom Base URL (HTTPS)</span>
+          <input type="url" id="cfgBaseUrl" placeholder="https://api.example.com/v1">
+        </label>
+
+        <div class="form-grid-2">
+          <label class="field-group">
+            <span>Preset Gaya Bahasa / Persona</span>
+            <select id="cfgPersonaPreset">
+              <option value="n3on">⚡ N3ON Mode (Santai, Direct, Tanpa Basa-Basi)</option>
+              <option value="coder">💻 Principal Engineer (Kode Siap Pakai &amp; Debug)</option>
+              <option value="creator">🎬 Kreator Konten (Hook Viral, Skrip Shorts/Reels)</option>
+              <option value="translator">🌐 Translator Natural (ID ↔ EN)</option>
+              <option value="custom">✏️ Custom System Prompt</option>
+            </select>
+          </label>
+          <label class="field-group">
+            <span>Kreativitas (Temperature: <strong id="tempValLabel">0.7</strong>)</span>
+            <input type="range" id="cfgTemp" min="0" max="1.4" step="0.1" value="0.7">
+          </label>
+        </div>
+
+        <label class="field-group">
+          <span>System Prompt</span>
+          <textarea id="cfgSystemPrompt" rows="3"></textarea>
+        </label>
+
+        <div class="modal-actions">
+          <button type="submit" class="btn-3d btn-cyan">💾 Simpan Pengaturan</button>
+          <button type="button" id="exportJsonBtn" class="btn-3d btn-dark btn-sm">⬇️ Backup Semua Chat</button>
+          <button type="button" id="clearAllChatsBtn" class="btn-3d btn-danger btn-sm">🗑️ Hapus Semua Chat</button>
+        </div>
+
+        <div class="credit-line-modal">Developed by <strong>Muhammad Ma'mun, S.Sos</strong></div>
+      </form>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="/assets/ai.v1.js?v=1.0.0"></script>
+</body>
+</html>

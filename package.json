@@ -1,0 +1,13 @@
+{
+  "name": "sake-ai-studio",
+  "version": "1.0.0",
+  "description": "Sake AI Studio (ai.sake.my.id) — 24/7 Multi-Provider Private AI Chat Studio (Groq, Gemini, OpenRouter, Custom) with Classic 3D Tactile UI",
+  "author": "Muhammad Ma'mun, S.Sos",
+  "license": "MIT",
+  "scripts": {
+    "test": "node --test test/ai.test.js"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}
